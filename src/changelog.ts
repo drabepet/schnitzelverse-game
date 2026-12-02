@@ -12,6 +12,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.017',
+    date: '2 Dec 2026',
+    emoji: '🎬',
+    title: 'The Schnitzelverse in 3D',
+    items: [
+      'A new way to play, still experimental: your Schnitzelverse in 3D. The kitchen, the family at work, schnitzels flying out to every place you sell to, your fleet and your farm, live. Switch any time with 🎬 3D at the top.',
+      'In 3D, click the big schnitzel to cook all three, a station to work it, or a place to carry a schnitzel there. The 🛒 stall, the 🚶 depot, the farm and the dock on the left open the usual panels beside the world.',
+      'Open a place further than you’ve ever been and the camera flies out to see it: fireworks and its very first schnitzels. A click or Esc skips it.',
+      'The welcome and welcome-back pages now ask first: 2D (recommended) or 3D.',
+      'The mouse wheel scrolls a pop-up wherever the pointer is, not only over the pop-up itself.',
+    ],
+  },
+  {
     version: '0.016',
     date: '28 Nov 2026',
     emoji: '🍋',

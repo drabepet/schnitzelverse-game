@@ -13,7 +13,7 @@ import { useGame } from '../game/store'
 /** “The whole town” → “the whole town”; proper names (Moon, Mars, Jupiter) stay. */
 const inSentence = (name: string) => (/^(Moon|Mars|Jupiter)/.test(name) ? name : name[0].toLowerCase() + name.slice(1))
 
-export function Header() {
+export function Header({ view, onView }: { view: 'panels' | '3d'; onView: (v: 'panels' | '3d') => void }) {
   const game = useGame()
   const s = game.state
   useTabIcon()
@@ -88,6 +88,17 @@ export function Header() {
       </div>
 
       <div className="menu" ref={menuRef}>
+        <button
+          className={view === '3d' ? 'view-btn' : 'view-btn primary'}
+          aria-pressed={view === '3d'}
+          title={view === '3d' ? 'Back to the panels: everything to buy and set up' : 'See your Schnitzelverse in 3D: the kitchen, the family, every place you sell to'}
+          onClick={() => {
+            onView(view === '3d' ? 'panels' : '3d')
+            sfx('buy')
+          }}
+        >
+          {view === '3d' ? '📋 Panels' : '🎬 3D'}
+        </button>
         <button
           className="ghost sound-btn"
           aria-pressed={s.settings.soundMuted}

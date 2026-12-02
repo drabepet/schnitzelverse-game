@@ -59,6 +59,8 @@ src/
     store.ts       real-time loop, autosave, offline catch-up, React hook
     storage.ts     save backend + restore points (localStorage)
   ui/              React panels (lazyParts.ts: the Records tab and menu dialogs, loaded on their own)
+    world3d/       the experimental 3D view (three.js, loaded only when opened): scene.ts draws, World3D.tsx
+                   runs the game's actions and slides the normal panels (TabContent.tsx) in from the side
 e2e/               browser smoke test (runs in CI)
 tools/             balance playtest bot (bot.ts + *.sim.ts play styles, run in parallel)
 docs/DESIGN.md     the game design and roadmap

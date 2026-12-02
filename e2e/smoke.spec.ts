@@ -31,7 +31,8 @@ test('a fresh game: cook, deliver, browse every tab', async ({ page }) => {
   // A new game opens with the welcome page.
   await expect(page.getByRole('dialog', { name: 'Schnitzelverse' })).toBeVisible()
   await expect(page.getByRole('heading', { name: /Your first minutes/ })).toBeVisible()
-  await page.getByRole('button', { name: /Fire up the pan/ }).click()
+  await expect(page.getByRole('heading', { name: /Fire up the pan/ })).toBeVisible()
+  await page.getByRole('button', { name: /Start in 2D/ }).click()
 
   // Cook one schnitzel all the way (kitchen), then deliver it (distribution tab).
   await page.getByRole('button', { name: /Cook all three/ }).click()

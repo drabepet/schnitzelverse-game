@@ -3,6 +3,7 @@ import { perkLevel } from '../engine/rules'
 import { fmt, fmtCompact, fmtInt, fmtMoney, fmtTime } from '../engine/format'
 import { useGame, type FamilyDigest } from '../game/store'
 import { nextGoal } from './insights'
+import { ViewChoice } from './ViewChoice'
 
 /** “1,234 helpers, 5 farm buildings and 2 vehicles” (only what grew). */
 function boughtLine(f: FamilyDigest): string | null {
@@ -32,6 +33,7 @@ export function OfflineDialog() {
     <div className="overlay" role="dialog" aria-modal="true">
       <div className="dialog welcome-back">
         <h2>Welcome back! 👋</h2>
+        <ViewChoice start="Carry on" onPick={() => game.dismissOfflineReport()} />
         <p>
           You were away for <b>{fmtTime(report.cappedFrom)}</b>.
           {capped && <> The family covered for you for the first {fmtTime(report.seconds)}.</>} While you were gone they served{' '}
@@ -61,9 +63,6 @@ export function OfflineDialog() {
           The family covers for you for up to {fmt(report.cap / 3600, 0)} hours while you’re away
           {nightShiftLeft ? `; the Night shift perk adds ${NIGHT_SHIFT_HOURS} hours per level` : ''}.
         </p>
-        <button className="primary" onClick={() => game.dismissOfflineReport()}>
-          Back to the garage
-        </button>
       </div>
     </div>
   )

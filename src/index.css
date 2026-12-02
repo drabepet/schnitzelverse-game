@@ -4129,3 +4129,591 @@ button.afford:disabled {
     font-size: 3.6rem;
   }
 }
+
+/* ───────── The 3D view (ui/world3d) ───────── */
+.view-btn {
+  font-weight: 700;
+}
+.app-3d {
+  max-width: none;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.app-3d .header {
+  flex: none;
+}
+.world3d-wait {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.world3d {
+  position: relative;
+  flex: 1;
+  min-height: 22rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #120c06;
+  box-shadow: 0 6px 30px rgb(0 0 0 / 25%);
+}
+.world3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.world3d-canvas:active {
+  cursor: grabbing;
+}
+.world3d-failed {
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+.world3d-failed .panel {
+  max-width: 28rem;
+}
+.w3-hud {
+  position: absolute;
+  color: #fff3d6;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+.w3-hud button,
+.w3-hud .hint-btn {
+  pointer-events: auto;
+}
+.w3-hud .muted {
+  color: #f0d9b0;
+  opacity: 0.85;
+}
+.w3-top-left {
+  top: 0.9rem;
+  left: 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgb(25 15 6 / 55%);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(240 185 85 / 35%);
+}
+.w3-money {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.w3-line {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.w3-top-right {
+  top: 0.9rem;
+  right: 0.9rem;
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 16rem);
+}
+.w3-hud button.ghost {
+  background: rgb(25 15 6 / 55%);
+  color: #fff3d6;
+  border-color: rgb(240 185 85 / 40%);
+  backdrop-filter: blur(6px);
+}
+.w3-hud button.ghost[aria-pressed='true'] {
+  border-color: #f0b955;
+}
+.w3-bar {
+  left: 50%;
+  bottom: 0.9rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  width: max-content;
+  max-width: calc(100% - 1.8rem);
+}
+.w3-stock {
+  display: flex;
+  gap: 0.4rem;
+}
+.w3-stock .chip {
+  background: rgb(25 15 6 / 60%);
+  color: #fff3d6;
+  border: 1px solid rgb(240 185 85 / 35%);
+  backdrop-filter: blur(6px);
+}
+.w3-actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: rgb(25 15 6 / 55%);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(240 185 85 / 35%);
+}
+.w3-actions button:not(.primary) {
+  background: rgb(255 243 214 / 12%);
+  color: #fff3d6;
+  border-color: rgb(240 185 85 / 40%);
+}
+.w3-actions button:disabled {
+  opacity: 0.5;
+}
+.w3-tip {
+  margin: 0;
+  text-align: center;
+}
+.w3-note {
+  position: absolute;
+  top: 5.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(30rem, calc(100% - 2rem));
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.8rem;
+  background: rgb(25 15 6 / 80%);
+  color: #fff3d6;
+  border: 1px solid #f0b955;
+  text-align: center;
+  animation: w3-note-in 0.25s ease-out;
+  pointer-events: none;
+}
+@keyframes w3-note-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+@media (max-width: 640px) {
+  .w3-top-right {
+    top: auto;
+    bottom: 9.5rem;
+    right: 0.6rem;
+    max-width: calc(100% - 1.2rem);
+  }
+  .w3-money {
+    font-size: 1.2rem;
+  }
+  .w3-tip {
+    display: none;
+  }
+}
+
+/* The fly-through to a new place: the HUD steps aside, a title card takes over. */
+.world3d .w3-hud {
+  transition: opacity 0.6s ease;
+}
+.world3d.is-touring .w3-top-left,
+.world3d.is-touring .w3-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.world3d.is-touring .w3-bar * {
+  pointer-events: none;
+}
+.world3d.is-touring::before,
+.world3d.is-touring::after {
+  /* Letterbox bars. */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9%;
+  background: #000;
+  z-index: 1;
+  pointer-events: none;
+  animation: w3-bars 0.8s ease-out both;
+}
+.world3d.is-touring::before {
+  top: 0;
+  --from: -100%;
+}
+.world3d.is-touring::after {
+  bottom: 0;
+  --from: 100%;
+}
+@keyframes w3-bars {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+.w3-tour {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 13%;
+  transform: translateX(-50%);
+  max-width: min(34rem, calc(100% - 2rem));
+  text-align: center;
+  color: #fff3d6;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 70%);
+  animation: w3-tour-in 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.w3-tour-kicker {
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #f0b955;
+  font-weight: 700;
+}
+.w3-tour-name {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.w3-tour-flavor {
+  margin: 0.4rem 0 0.7rem;
+  font-style: italic;
+  opacity: 0.9;
+}
+.w3-tour button.ghost {
+  background: rgb(25 15 6 / 55%);
+  color: #fff3d6;
+  border-color: rgb(240 185 85 / 40%);
+}
+@keyframes w3-tour-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.96);
+    letter-spacing: 0.05em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w3-tour,
+  .world3d.is-touring::before,
+  .world3d.is-touring::after {
+    animation: none;
+  }
+}
+
+/* The 3D view's dock (the game's tabs) and the drawer they open: the real panels, beside the world. */
+.world3d {
+  --drawer-w: min(46rem, 58%);
+}
+.w3-dock {
+  top: 7.6rem;
+  left: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  max-height: calc(100% - 16rem);
+  overflow-y: auto;
+}
+.w3-dock button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: left;
+  background: rgb(25 15 6 / 55%);
+  color: #fff3d6;
+  border-color: rgb(240 185 85 / 40%);
+  backdrop-filter: blur(6px);
+}
+.w3-dock button:hover:not(:disabled) {
+  background: rgb(60 36 12 / 75%);
+}
+.w3-dock button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+.w3-dock .tab-alert {
+  margin-left: auto;
+}
+.world3d.is-touring .w3-dock,
+.world3d.is-touring .w3-drawer {
+  opacity: 0;
+  pointer-events: none;
+}
+.w3-drawer {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--drawer-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  box-shadow: -10px 0 30px rgb(0 0 0 / 30%);
+  color: var(--text);
+  animation: w3-drawer-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 0.4s ease;
+}
+@keyframes w3-drawer-in {
+  from {
+    transform: translateX(40%);
+    opacity: 0;
+  }
+}
+.w3-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem 0.6rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--brand-line) bottom / 100% 0.2rem no-repeat;
+}
+.w3-drawer-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.w3-drawer-head button {
+  margin-left: auto;
+  font-size: 1.05rem;
+  padding-inline: 0.6rem;
+}
+.w3-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem;
+  container-type: inline-size;
+}
+/* One column in the drawer: the panels were laid out for the full page. */
+.w3-drawer .tab-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.w3-drawer .sidebar {
+  position: static;
+  max-height: none;
+  width: auto;
+}
+/* The bars and buttons make room for the drawer. */
+.world3d.has-drawer .w3-top-right {
+  right: calc(var(--drawer-w) + 0.9rem);
+  max-width: calc(100% - var(--drawer-w) - 16rem);
+}
+.world3d.has-drawer .w3-bar {
+  left: calc((100% - var(--drawer-w)) / 2);
+  max-width: calc(100% - var(--drawer-w) - 1.8rem);
+}
+.world3d.has-drawer .w3-tip {
+  display: none;
+}
+@media (max-width: 720px) {
+  /* On a phone the drawer is a sheet over the bottom of the world. */
+  .w3-drawer {
+    top: 38%;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: 1rem 1rem 0 0;
+    animation-name: w3-sheet-in;
+  }
+  @keyframes w3-sheet-in {
+    from {
+      transform: translateY(30%);
+      opacity: 0;
+    }
+  }
+  .world3d.has-drawer .w3-bar {
+    display: none;
+  }
+  .world3d.has-drawer .w3-top-right {
+    right: 0.6rem;
+    max-width: none;
+  }
+  .w3-dock {
+    top: auto;
+    bottom: 8.6rem;
+    flex-direction: row;
+    max-width: calc(100% - 1.8rem);
+    max-height: none;
+    overflow-x: auto;
+  }
+  .world3d.has-drawer .w3-dock {
+    bottom: calc(62% + 0.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w3-drawer {
+    animation: none;
+  }
+}
+
+/* Panels or 3D: the two big cards on the welcome pages (ViewChoice.tsx). */
+.intro-footer {
+  flex-direction: column;
+  align-items: stretch;
+}
+.intro-choose {
+  margin: 0;
+  text-align: center;
+}
+.view-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0.4rem 0 0.2rem;
+}
+button.view-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1.1rem;
+  text-align: left;
+  white-space: normal;
+  border-radius: 1.1rem;
+  border: 2px solid var(--border);
+  background: var(--panel);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+button.view-card:hover,
+button.view-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+button.view-card.last {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+}
+.view-card b {
+  font-size: 1.15rem;
+}
+.view-card > span:not(.view-card-art):not(.view-card-last):not(.view-card-tag) {
+  color: var(--muted, inherit);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.view-card-last {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+/* Little pictures of each view, drawn in CSS. */
+.view-card-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6.5rem;
+  margin-bottom: 0.3rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+.view-card-panels .view-card-art {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 0.4rem;
+  padding: 0.55rem;
+  background: var(--panel-2);
+}
+.vc-panel {
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0.4rem 0.5rem / 60% 0.3rem no-repeat,
+    repeating-linear-gradient(transparent 0 1.1rem, color-mix(in srgb, var(--border) 80%, transparent) 1.1rem 1.25rem) 0 0.9rem / 100% 100% no-repeat,
+    var(--panel);
+  border: 1px solid var(--border);
+}
+.view-card-3d .view-card-art {
+  background: radial-gradient(ellipse at 50% 120%, #f2a35e 0%, #6a3a5a 55%, #2c2147 100%);
+}
+.vc-island {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  width: 62%;
+  height: 2.6rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #c8864a, #7a4a24 70%);
+  box-shadow:
+    0 0.35rem 0 #5d8a3a,
+    0 0.9rem 1rem rgb(0 0 0 / 40%);
+}
+.vc-schnitzel {
+  position: absolute;
+  left: 50%;
+  top: 0.6rem;
+  font-size: 2.6rem;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 0.6rem #ffb347);
+  animation: vc-float 2.4s ease-in-out infinite;
+}
+@keyframes vc-float {
+  50% {
+    transform: translate(-50%, -0.35rem) rotate(8deg);
+  }
+}
+@media (max-width: 600px) {
+  .view-choice {
+    grid-template-columns: 1fr;
+  }
+  .view-card-art {
+    height: 4.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-schnitzel {
+    animation: none;
+  }
+  button.view-card:hover {
+    transform: none;
+  }
+}
+/* Welcome back: room for the two cards. */
+.dialog.welcome-back {
+  max-width: 36rem;
+}
+.welcome-back .view-card-art {
+  height: 5rem;
+}
+
+/* The choice comes first on the welcome page, right under the title. */
+.intro-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.3rem 2.2rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+  scroll-margin-top: 1rem;
+}
+@media (max-width: 600px) {
+  .intro-choice {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+}
+.intro-to-choice {
+  align-self: center;
+}
+.welcome-back .view-choice {
+  margin: 0.3rem 0 1rem;
+}
+.view-card-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.55rem;
+  border-radius: 1rem;
+}
+.view-card-tag.recommended {
+  background: color-mix(in srgb, var(--good, #3f8f2f) 18%, transparent);
+  color: var(--good, #3f8f2f);
+  border: 1px solid color-mix(in srgb, var(--good, #3f8f2f) 45%, transparent);
+}
+.view-card-tag.experimental {
+  background: color-mix(in srgb, #8a5aff 16%, transparent);
+  color: #8a5aff;
+  border: 1px solid color-mix(in srgb, #8a5aff 45%, transparent);
+}

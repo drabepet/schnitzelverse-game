@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { ViewChoice } from './ViewChoice'
 import { setIntroSeen } from '../engine/actions'
 import { useGame } from '../game/store'
 import { GAME_VERSION } from '../version'
@@ -108,6 +109,12 @@ export function IntroDialog() {
           <span className="intro-version">v{GAME_VERSION}</span>
         </div>
 
+        {/* First thing on the page: how to play. Everything below is there to read before or after. */}
+        <div className="intro-choice">
+          <h2 className="intro-section intro-choose">Fire up the pan! 🔥 How do you want to play?</h2>
+          <ViewChoice start="Start" onPick={close} />
+        </div>
+
         <div className="intro-body">
           <div className="intro-columns">
             <section className="intro-card intro-story">
@@ -180,10 +187,10 @@ export function IntroDialog() {
         <div className="intro-footer">
           <p className="muted">
             👵 Grandma whispers tips in the sidebar until Auntie’s list is on the fridge. You can read this again any time: ☰ Game → How
-            to play.
+            to play. Switch between 2D and 3D any time with the button at the top.
           </p>
-          <button className="primary intro-start" onClick={close}>
-            Fire up the pan! 🔥
+          <button className="ghost intro-to-choice" onClick={() => document.querySelector('.intro-choice')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+            ⬆ Pick 2D or 3D to start
           </button>
         </div>
       </div>
